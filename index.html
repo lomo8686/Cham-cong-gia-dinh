@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<meta name="description" content="Web chấm công việc nhà cho gia đình 6 người — cài được trên iOS và Android, đồng bộ Google Sheets.">
+<title>Chấm công gia đình</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Chấm công">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <div>
+    <h1>Chấm công gia đình</h1>
+    <p id="today-label" class="subtitle">—</p>
+  </div>
+  <span id="sync-dot" class="sync-dot" title="Trạng thái đồng bộ">●</span>
+</header>
+
+<main>
+  <!-- ============ TAB: HÔM NAY ============ -->
+  <section id="tab-today" class="tab active" aria-label="Hôm nay">
+    <div class="card">
+      <label for="whoami">Bạn là ai?</label>
+      <select id="whoami"></select>
+      <p class="hint">Chọn đúng tên của mình rồi mới bấm “Đã làm xong”. Mỗi việc chỉ chấm 1 lần / ngày.</p>
+    </div>
+    <div id="today-list" class="chore-list"></div>
+    <div id="today-empty" class="card muted hidden">Hôm nay bạn không có việc nào — ngày nghỉ, cứ tận hưởng nhé.</div>
+  </section>
+
+  <!-- ============ TAB: LỊCH TUẦN ============ -->
+  <section id="tab-week" class="tab" aria-label="Lịch tuần">
+    <div class="card row-between">
+      <button id="week-prev" class="btn ghost" type="button">‹ Tuần trước</button>
+      <strong id="week-label">—</strong>
+      <button id="week-next" class="btn ghost" type="button">Tuần sau ›</button>
+    </div>
+    <p class="hint">Chạm vào tên người được phân công để đổi người cho ngày đó. Việc xoay đều theo chu kỳ 6 ngày nên ai cũng làm đủ 4 việc.</p>
+    <div id="week-list"></div>
+  </section>
+
+  <!-- ============ TAB: BẢNG ĐIỂM ============ -->
+  <section id="tab-leaderboard" class="tab" aria-label="Bảng điểm">
+    <div class="card">
+      <div class="segmented" role="group" aria-label="Khoảng thời gian">
+        <button data-period="week" class="seg active" type="button">Tuần này</button>
+        <button data-period="month" class="seg" type="button">Tháng này</button>
+        <button data-period="all" class="seg" type="button">Tất cả</button>
+      </div>
+      <ol id="leaderboard" class="leaderboard"></ol>
+    </div>
+    <h2>Lịch sử chấm công</h2>
+    <div id="history-list"></div>
+  </section>
+
+  <!-- ============ TAB: CÀI ĐẶT ============ -->
+  <section id="tab-settings" class="tab" aria-label="Cài đặt">
+    <h2>Thành viên — cố định 6 người</h2>
+    <p class="hint">Không thêm, không xóa thành viên. Chỉ đổi tên và màu của 6 người dưới đây.</p>
+    <div id="member-settings" class="card"></div>
+
+    <h2>Việc nhà — 4 việc</h2>
+    <div id="chore-settings" class="card"></div>
+
+    <h2>Google Sheets — liên kết trực tiếp</h2>
+    <div class="card">
+      <p class="hint">Dán URL Web App của Google Apps Script (file <code>Code.gs</code> trong repo này). App sẽ gửi dữ liệu lên file Sheets chung.</p>
+      <label for="sheet-url">URL Apps Script Web App</label>
+      <input id="sheet-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <div class="row">
+        <button id="btn-save-sheet" class="btn primary" type="button">Lưu liên kết</button>
+        <button id="btn-sync-now" class="btn" type="button">Đồng bộ ngay</button>
+      </div>
+      <p id="sync-status" class="sync-status">Chưa liên kết Google Sheets.</p>
+      <p class="hint">Đồng bộ gửi: thành viên, việc nhà, các lần chấm công, điểm từng người và lịch xoay 7 ngày. Khi mất mạng, app lưu lại và tự gửi khi có mạng.</p>
+    </div>
+
+    <h2>Giới thiệu</h2>
+    <div class="card muted">
+      <p>Chấm công gia đình — PWA thuần HTML/CSS/JS, dữ liệu lưu ở máy (<code>localStorage</code>) và đồng bộ lên Google Sheets khi đã liên kết. Giờ chốt chấm công mặc định: 21:00.</p>
+      <button id="btn-reset" class="btn danger" type="button">Khôi phục dữ liệu mặc định</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Điều hướng chính">
+  <button data-tab="today" class="tabbtn active" type="button"><span class="tab-ico">◉</span>Hôm nay</button>
+  <button data-tab="week" class="tabbtn" type="button"><span class="tab-ico">▦</span>Lịch tuần</button>
+  <button data-tab="leaderboard" class="tabbtn" type="button"><span class="tab-ico">★</span>Bảng điểm</button>
+  <button data-tab="settings" class="tabbtn" type="button"><span class="tab-ico">⚙</span>Cài đặt</button>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
